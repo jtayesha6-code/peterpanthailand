@@ -6,6 +6,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import rehypeHighlight from 'rehype-highlight'
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 type Citation = { url: string; title?: string }
 type Attachment = {
@@ -17,6 +18,8 @@ type Attachment = {
 }
 type Message = { role: 'user' | 'assistant'; content: string; attachments?: Attachment[]; citations?: Citation[] }
 type Conversation = { id: string; title: string; updatedAt: number; messages: Message[] }
+type ChartSeries = { name: string; data: Array<{ label: string; value: number }> }
+type ChartSpec = { type: 'line' | 'bar'; title: string; series: ChartSeries[] }
 
 const starters = [
   'Explain AI in simple terms',
@@ -37,7 +40,89 @@ function markdownUrlTransform(url: string, key: string) {
   if (key === 'src' && url.length <= 5_600_000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(url)) {
     return url
   }
-  return defaultUrlTransform(url)
+  const safeUrl = defaultUrlTransform(url)
+  return key !== 'src' || /^https?:\/\//i.test(safeUrl) ? safeUrl : ''
+}
+
+function parseChartSpec(value: string): ChartSpec | null {
+  try {
+    const parsed = JSON.parse(value) as Partial<ChartSpec>
+    if ((parsed.type !== 'line' && parsed.type !== 'bar') || !Array.isArray(parsed.series) || parsed.series.length < 1 || parsed.series.length > 5) return null
+    const series: ChartSeries[] = []
+    for (const item of parsed.series) {
+      if (!item || typeof item.name !== 'string' || item.name.length > 50 || !Array.isArray(item.data) || item.data.length < 1 || item.data.length > 80) return null
+      const data: ChartSeries['data'] = []
+      for (const point of item.data) {
+        if (!point || (typeof point.label !== 'string' && typeof point.label !== 'number') || typeof point.value !== 'number' || !Number.isFinite(point.value)) return null
+        data.push({ label: String(point.label).slice(0, 60), value: point.value })
+      }
+      series.push({ name: item.name, data })
+    }
+    return { type: parsed.type, title: typeof parsed.title === 'string' ? parsed.title.slice(0, 120) : '', series }
+  } catch {
+    return null
+  }
+}
+
+function ChartBlock({ chart }: { chart: ChartSpec }) {
+  const labels = Array.from(new Set(chart.series.flatMap((series) => series.data.map((point) => point.label))))
+  const data = labels.map((label) => {
+    const row: Record<string, string | number | undefined> = { label }
+    chart.series.forEach((series, index) => {
+      row[`series${index}`] = series.data.find((point) => point.label === label)?.value
+    })
+    return row
+  })
+  const colors = ['#65d2bb', '#858cf5', '#cc80ea', '#e5b567', '#5d9de2']
+
+  return (
+    <figure className="chat-chart" role="img" aria-label={chart.title || `${chart.type} chart`}>
+      {chart.title && <figcaption>{chart.title}</figcaption>}
+      <ResponsiveContainer width="100%" height={280}>
+        {chart.type === 'line' ? (
+          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+            <CartesianGrid stroke="#244052" vertical={false}/>
+            <XAxis dataKey="label" stroke="#8296a3" tickLine={false} axisLine={false}/>
+            <YAxis stroke="#8296a3" tickLine={false} axisLine={false}/>
+            <Tooltip contentStyle={{ background: '#0b1a29', border: '1px solid #294153', borderRadius: 8 }}/>
+            <Legend/>
+            {chart.series.map((series, index) => <Line key={series.name} type="monotone" dataKey={`series${index}`} name={series.name} stroke={colors[index]} strokeWidth={2} dot={{ r: 3 }}/>)}
+          </LineChart>
+        ) : (
+          <BarChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+            <CartesianGrid stroke="#244052" vertical={false}/>
+            <XAxis dataKey="label" stroke="#8296a3" tickLine={false} axisLine={false}/>
+            <YAxis stroke="#8296a3" tickLine={false} axisLine={false}/>
+            <Tooltip contentStyle={{ background: '#0b1a29', border: '1px solid #294153', borderRadius: 8 }}/>
+            <Legend/>
+            {chart.series.map((series, index) => <Bar key={series.name} dataKey={`series${index}`} name={series.name} fill={colors[index]} radius={[4, 4, 0, 0]}/>)}
+          </BarChart>
+        )}
+      </ResponsiveContainer>
+    </figure>
+  )
+}
+
+function MarkdownMessage({ content }: { content: string }) {
+  const parts = content.split(/```(?:chart|json)[ \t]*\r?\n([\s\S]*?)\r?\n```/gi)
+  return parts.map((part, index) => {
+    if (index % 2 === 1) {
+      const chart = parseChartSpec(part)
+      if (chart) return <ChartBlock key={`chart-${index}`} chart={chart}/>
+      return <ReactMarkdown key={`invalid-chart-${index}`}>{`\`\`\`json\n${part}\n\`\`\``}</ReactMarkdown>
+    }
+    return (
+      <ReactMarkdown
+        key={`markdown-${index}`}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[[rehypeSanitize, markdownSchema], rehypeKatex, rehypeHighlight]}
+        urlTransform={markdownUrlTransform}
+        components={{ img: ({ src, alt }) => src ? <img src={src} alt={alt || ''} loading="lazy"/> : <span>{alt || '[image unavailable]'}</span> }}
+      >
+        {part}
+      </ReactMarkdown>
+    )
+  })
 }
 
 function readDataUrl(file: File) {
@@ -178,6 +263,10 @@ export default function Chat() {
         if (file.size === 0) throw new Error('Empty files cannot be attached.')
         if (allowedImages.includes(file.type)) {
           if (file.size > maxImageBytes) throw new Error('Each image must be 4 MB or smaller.')
+          const bitmap = await createImageBitmap(file)
+          const hasEnoughPixels = bitmap.width * bitmap.height >= 512
+          bitmap.close()
+          if (!hasEnoughPixels) throw new Error('Images must contain at least 512 pixels to be analyzed.')
           selected.push({ kind: 'image', name: file.name, mimeType: file.type, dataUrl: await readDataUrl(file) })
           continue
         }
@@ -379,13 +468,7 @@ export default function Chat() {
                   ))}
                 </div>
               ) : null}
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm, remarkMath]}
-                rehypePlugins={[[rehypeSanitize, markdownSchema], rehypeKatex, rehypeHighlight]}
-                urlTransform={markdownUrlTransform}
-              >
-                {message.content}
-              </ReactMarkdown>
+              <MarkdownMessage content={message.content}/>
               {message.role === 'assistant' && message.content && (
                 <>
                   {message.citations?.length ? (
