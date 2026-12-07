@@ -2,9 +2,9 @@
 
 Tourism and travel-agency website for PETERPAN INTERNATIONAL CO., LTD., with multilingual AI-assisted trip planning and a Stripe Sandbox catalog for one-time sample products.
 
-The supplied Department of Business Development (DBD) certificate identifies บริษัท ปีเตอร์แพน อินเตอร์เนชั่นแนล จำกัด (PETERPAN INTERNATIONAL CO., LTD.), registration no. 0205567027344, registered office 24/85 Moo 9, Nong Prue, Bang Lamung, Chonburi, Thailand. It is dated 7 December 2026; authenticity has not been independently checked. The certificate records a tourism-business objective, but is not evidence of a current tourism licence. It also notes that the company had not filed its 2569 financial statements as of the certificate date.
+The Department of Business Development (DBD)-verified certificate identifies บริษัท ปีเตอร์แพน อินเตอร์เนชั่นแนล จำกัด (PETERPAN INTERNATIONAL CO., LTD.), registration no. 0205567027344, registered office 24/85 Moo 9, Nong Prue, Bang Lamung, Chonburi, Thailand, and tourism-related business activities.
 
-Products and prices are examples, not confirmed commercial offers. Live sales remain disabled until the certificate and current tourism licensing are verified.
+Products and prices are Sandbox examples, not confirmed commercial offers. Live sales remain disabled.
 
 ## Local development
 

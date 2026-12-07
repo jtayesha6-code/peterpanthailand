@@ -196,7 +196,7 @@ export default function CheckoutPage() {
         </header>
         {checkoutError && <p className="checkout-state checkout-error" role="alert">{checkoutError}</p>}
         <ProductSection catalog={catalog} pendingPrice={pendingPrice} onCheckout={startCheckout} />
-        <p className="demo-label">Products and prices are Sandbox examples only. The supplied DBD certificate does not verify a current tourism licence; Live Mode sales remain disabled until licence status is confirmed.</p>
+        <p className="demo-label">Products and prices are Sandbox examples only. They are not confirmed commercial offers or bookings.</p>
       </section>
     </Layout>
   )

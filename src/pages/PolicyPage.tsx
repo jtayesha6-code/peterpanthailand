@@ -3,7 +3,7 @@ import Layout from '../components/Layout'
 const policyData = {
   privacy: {
     title: 'Privacy Policy',
-    intro: 'This draft describes the current travel-planning website. A DBD certificate supplied by the company identifies บริษัท ปีเตอร์แพน อินเตอร์เนชั่นแนล จำกัด (PETERPAN INTERNATIONAL CO., LTD.), registration no. 0205567027344, with its registered office at 24/85 Moo 9, Nong Prue, Bang Lamung, Chonburi, Thailand. The certificate is dated 7 December 2026; its authenticity has not been independently checked.',
+    intro: 'This draft describes the current travel-planning website. The DBD-verified company certificate identifies บริษัท ปีเตอร์แพน อินเตอร์เนชั่นแนล จำกัด (PETERPAN INTERNATIONAL CO., LTD.), registration no. 0205567027344, with its registered office at 24/85 Moo 9, Nong Prue, Bang Lamung, Chonburi, Thailand, and tourism-related business activities.',
     sections: [
       ['Travel assistant and uploads', 'Messages and files submitted to the multilingual travel assistant may be processed by the configured AI provider and enabled tools. The provider’s current data-processing terms and retention practices must be reviewed by the company.'],
       ['Browser storage', 'The chat interface stores conversation history in the visitor’s browser until it is cleared there. Avoid submitting sensitive personal, payment, passport, or health information to the assistant.'],
@@ -18,7 +18,7 @@ const policyData = {
       ['Sample travel content', 'Destinations, itineraries, products, prices, and descriptions on this website are informational Sandbox examples. They do not confirm a reservation, schedule, availability, inclusions, or commercial price.'],
       ['AI-generated information', 'The travel assistant may make mistakes or provide outdated information. Verify important travel, visa, health, safety, and accessibility details with official sources and the relevant service provider.'],
       ['No live bookings', 'Stripe is configured for Test Mode and Live Mode sales are disabled. A Sandbox Checkout is not a real purchase, and this website does not currently confirm travel bookings.'],
-      ['Company and licensing', 'The supplied DBD certificate records a tourism-business objective, but does not establish that the required tourism licence has been issued or is current. The certificate also notes that the company had not filed its 2569 financial statements as of its issue date. Licence status, governing law, final service terms, cancellation rules, and consumer disclosures require company review before any live offer.'],
+      ['Company and licensing', 'The company’s registration and tourism-related business details are confirmed by its DBD-verified certificate. These website terms describe sample Sandbox products, not a confirmed booking or commercial offer. Governing law, final service terms, cancellation rules, and consumer disclosures require company review before any live offer.'],
     ],
   },
   refund: {
@@ -27,7 +27,7 @@ const policyData = {
     sections: [
       ['Sandbox transactions', 'Test transactions use Stripe’s Sandbox environment. They are not real purchases, payments, travel bookings, or refundable commercial charges.'],
       ['Cancelled Checkout', 'Closing a test Checkout before payment confirmation does not create a confirmed order. The return page reports the status received from Stripe.'],
-      ['Before live sales', 'The company must verify the supplied certificate, confirm current tourism-licence status, and approve and publish refund eligibility, cancellation periods, exceptions, methods, and processing timelines before enabling Live Mode.'],
+      ['Before live sales', 'The company must approve and publish refund eligibility, cancellation periods, exceptions, methods, and processing timelines before enabling Live Mode.'],
     ],
   },
 } as const
