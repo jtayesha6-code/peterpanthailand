@@ -33,7 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link to="/checkout">Tours &amp; prices</Link>
           <Link to="/contact">Contact</Link>
         </div>
-        <small>© {new Date().getFullYear()} PETERPAN INTERNATIONAL CO., LTD. Company particulars and tourism licensing remain unverified.</small>
+        <small>© {new Date().getFullYear()} PETERPAN INTERNATIONAL CO., LTD. Registered office: 24/85 Moo 9, Nong Prue, Bang Lamung, Chonburi, Thailand. Tourism licensing is not yet verified.</small>
       </footer>
     </div>
   )

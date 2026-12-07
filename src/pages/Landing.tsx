@@ -24,7 +24,7 @@ const faqs = [
   ['Are the listed prices live offers?', 'No. The Stripe catalog is in Sandbox/Test Mode. Prices and products are examples only, and no live booking or sale is available.'],
   ['Can the travel assistant plan in my language?', 'The chat can help with travel research and planning in multiple languages. Verify important travel, visa, safety, and schedule details with official sources.'],
   ['Can I request a custom group itinerary?', 'Use the chat to outline destinations, dates, group size, interests, and accessibility needs. A plan is informational until the company confirms it.'],
-  ['Is the company licensed for tourism sales?', 'Company particulars and tourism licensing have not yet been verified. Live sales will remain disabled until the required details are confirmed.'],
+  ['Is the company licensed for tourism sales?', 'A supplied DBD certificate identifies the company and records a tourism-business objective, but it does not verify a current tourism licence. Live sales remain disabled pending licence verification.'],
 ]
 
 export default function Landing() {
