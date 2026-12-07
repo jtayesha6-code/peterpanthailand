@@ -72,10 +72,10 @@ export const onRequestPost: PagesFunction<StripeEnv> = async ({ request, env }) 
       cancel_url: `${origin}/cancel?mode=${mode}`,
       'line_items[0][price]': price.id,
       'line_items[0][quantity]': '1',
-      billing_address_collection: recurring ? 'required' : 'auto',
+      billing_address_collection: 'auto',
       allow_promotion_codes: 'false',
-      submit_type: recurring ? 'subscribe' : 'auto',
-      integration_identifier: recurring ? 'hosted_web_0001' : 'hosted_web_0003',
+      submit_type: 'auto',
+      integration_identifier: recurring ? 'hosted_web_0001' : 'hosted_web_0002',
       origin_context: 'web',
     })
     if (recurring) bodyParams.set('payment_method_collection', 'always')
