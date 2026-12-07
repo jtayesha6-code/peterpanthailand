@@ -23,11 +23,11 @@ const policyData = {
   },
   refund: {
     title: 'Refund Policy',
-    intro: 'No paid digital products or refund terms are currently published.',
+    intro: 'Checkout is currently configured for Stripe Test Mode. No live charges are accepted until the company approves its commercial terms.',
     sections: [
-      ['Current status', 'This website does not currently advertise paid subscriptions, purchases, or a checkout process.'],
-      ['Confirmation required', 'Before accepting payments, the company must approve refund eligibility, refund period, exceptions, cancellation rules, refund methods, and processing timelines.'],
-      ['Purchases', 'Do not present any refund commitment until written commercial terms have been approved.'],
+      ['Test transactions', 'While Stripe Test Mode is enabled, Checkout uses test transactions only. These are not live purchases or charges.'],
+      ['Live sales', 'Before enabling Live Mode, the company must approve and publish refund eligibility, refund periods, exceptions, cancellation rules, refund methods, and processing timelines.'],
+      ['Questions', 'For questions about a Checkout session, contact the company using the details on the Contact page. No refund commitment is made until the company publishes approved terms.'],
     ],
   },
 } as const

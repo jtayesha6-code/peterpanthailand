@@ -18,6 +18,7 @@ const faqs = [
   ['Is this connected to a live AI provider?', 'Yes. PeterPan AI connects to xAI through a secure Cloudflare Pages function. API credentials are kept server-side.'],
   ['Is my conversation private?', 'Conversations are stored locally in your browser. Server-side processing will depend on the provider configuration and policies.'],
   ['Can I use it on mobile?', 'Yes. The interface is responsive and can expand to a full-screen mobile chat experience.'],
+  ['Can I subscribe or make a one-time payment?', 'Available active subscriptions and one-time prices are listed in Checkout. Payments are completed through Stripe-hosted Checkout.'],
 ]
 
 export default function Landing() {
