@@ -8,6 +8,7 @@ interface StripeCheckoutSession {
   payment_status: 'paid' | 'unpaid' | 'no_payment_required'
   amount_total: number | null
   currency: string | null
+  invoice?: string | { hosted_invoice_url?: string | null } | null
   line_items?: {
     data: Array<{
       description: string | null
@@ -27,6 +28,7 @@ export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) =
     const config = getStripeConfig(env)
     const params = new URLSearchParams()
     params.append('expand[]', 'line_items')
+    params.append('expand[]', 'invoice')
     const session = await stripeRequest<StripeCheckoutSession>(
       config,
       `/v1/checkout/sessions/${encodeURIComponent(sessionId)}?${params}`,
@@ -36,12 +38,16 @@ export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) =
     }
 
     return Response.json({
-      verified: session.status === 'complete' && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required'),
+      verified: session.mode === 'payment' && session.status === 'complete' && session.payment_status === 'paid',
       mode: session.mode,
       status: session.status,
       paymentStatus: session.payment_status,
       amountTotal: session.amount_total,
       currency: session.currency,
+      invoiceUrl: typeof session.invoice === 'object' && session.invoice !== null &&
+        typeof session.invoice.hosted_invoice_url === 'string'
+        ? session.invoice.hosted_invoice_url
+        : null,
       items: session.line_items?.data.map((item) => ({
         description: item.description,
         quantity: item.quantity,

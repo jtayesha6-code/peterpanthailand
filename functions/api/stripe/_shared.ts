@@ -3,6 +3,7 @@ export interface StripeEnv {
   STRIPE_PUBLISHABLE_KEY?: string
   STRIPE_WEBHOOK_SECRET?: string
   STRIPE_MODE?: string
+  STRIPE_LIVE_SALES_ENABLED?: string
   DB?: StripeDatabase
 }
 
@@ -43,6 +44,9 @@ export function getStripeConfig(env: StripeEnv): StripeConfig {
   const keyMode = /^(?:sk|rk)_(test|live)_/.exec(secretKey)?.[1]
   if (keyMode !== mode) {
     throw new StripeConfigError('The Stripe key does not match STRIPE_MODE.')
+  }
+  if (mode === 'live' && env.STRIPE_LIVE_SALES_ENABLED !== 'true') {
+    throw new StripeConfigError('Live Stripe sales are disabled until the company and tourism licensing details are verified.')
   }
 
   return { secretKey, mode }

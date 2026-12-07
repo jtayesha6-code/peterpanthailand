@@ -36,14 +36,13 @@ export const onRequestPost: PagesFunction<StripeEnv> = async ({ request, env }) 
   } catch {
     return Response.json({ error: 'Invalid JSON request' }, { status: 400 })
   }
-  if (!isRecord(body) || typeof body.mode !== 'string' || typeof body.priceId !== 'string') {
-    return Response.json({ error: 'A checkout mode and price ID are required' }, { status: 400 })
+  if (!isRecord(body) || typeof body.priceId !== 'string') {
+    return Response.json({ error: 'A price ID is required' }, { status: 400 })
   }
 
-  const mode = body.mode
   const priceId = body.priceId
-  if ((mode !== 'subscription' && mode !== 'payment') || !/^price_[A-Za-z0-9]+$/.test(priceId)) {
-    return Response.json({ error: 'Invalid checkout mode or price ID' }, { status: 400 })
+  if (!/^price_[A-Za-z0-9]+$/.test(priceId)) {
+    return Response.json({ error: 'Invalid price ID' }, { status: 400 })
   }
 
   try {
@@ -57,28 +56,25 @@ export const onRequestPost: PagesFunction<StripeEnv> = async ({ request, env }) 
     }
 
     const product = price.product
-    const recurring = mode === 'subscription'
-    if (!product.active || (recurring ? price.type !== 'recurring' : price.type !== 'one_time')) {
-      return Response.json({ error: 'The selected price does not match this checkout type' }, { status: 400 })
+    if (!product.active || price.type !== 'one_time') {
+      return Response.json({ error: 'The selected price is not an active one-time price' }, { status: 400 })
     }
 
     const origin = new URL(request.url).origin
     const bodyParams = new URLSearchParams({
-      mode,
+      mode: 'payment',
       ui_mode: 'hosted_page',
-      success_url: recurring
-        ? `${origin}/success?session_id={CHECKOUT_SESSION_ID}`
-        : `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/cancel?mode=${mode}`,
+      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/cancel`,
       'line_items[0][price]': price.id,
       'line_items[0][quantity]': '1',
       billing_address_collection: 'auto',
       allow_promotion_codes: 'false',
       submit_type: 'auto',
-      integration_identifier: recurring ? 'hosted_web_0001' : 'hosted_web_0002',
+      'invoice_creation[enabled]': 'true',
+      integration_identifier: 'hosted_web_0002',
       origin_context: 'web',
     })
-    if (recurring) bodyParams.set('payment_method_collection', 'always')
 
     const session = await stripeRequest<StripeCheckoutSession>(config, '/v1/checkout/sessions', {
       method: 'POST',

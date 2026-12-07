@@ -11,13 +11,13 @@ export default function Layout({ children }: { children: ReactNode }) {
           <span>P</span><strong>PETERPAN</strong>
         </Link>
         <nav className={open ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">
-          <a href="/#capabilities" onClick={() => setOpen(false)}>Capabilities</a>
-          <a href="/#how" onClick={() => setOpen(false)}>How it works</a>
+          <a href="/#capabilities" onClick={() => setOpen(false)}>Travel services</a>
+          <a href="/#how" onClick={() => setOpen(false)}>Plan a trip</a>
           <a href="/#faq" onClick={() => setOpen(false)}>FAQ</a>
-          <NavLink to="/checkout" onClick={() => setOpen(false)}>Checkout</NavLink>
+          <NavLink to="/checkout" onClick={() => setOpen(false)}>Tours &amp; prices</NavLink>
           <NavLink to="/contact" onClick={() => setOpen(false)}>Contact</NavLink>
         </nav>
-        <a className="nav-cta" href="/#chat">Try AI <b>↗</b></a>
+        <a className="nav-cta" href="/#chat">Plan a trip <b>↗</b></a>
         <button className="menu" aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
           {open ? <X/> : <Menu/>}
         </button>
@@ -25,15 +25,15 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer>
         <div className="footer-brand"><span>P</span><div><strong>PETERPAN</strong><small>INTERNATIONAL CO., LTD.</small></div></div>
-        <p>Intelligent technology. Human possibilities.</p>
+        <p>Thailand travel ideas for groups. Sandbox only — no live bookings.</p>
         <div className="footer-links">
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/refund">Refund</Link>
-          <Link to="/checkout">Checkout</Link>
+          <Link to="/checkout">Tours &amp; prices</Link>
           <Link to="/contact">Contact</Link>
         </div>
-        <small>© {new Date().getFullYear()} PETERPAN INTERNATIONAL CO., LTD.</small>
+        <small>© {new Date().getFullYear()} PETERPAN INTERNATIONAL CO., LTD. Company particulars and tourism licensing remain unverified.</small>
       </footer>
     </div>
   )

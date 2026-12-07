@@ -2,14 +2,11 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, LoaderCircle } from 'lucide-react'
 import Layout from '../components/Layout'
 
-type CheckoutMode = 'subscription' | 'payment'
-
 interface CatalogPrice {
   id: string
   currency: string
   unitAmount: number | null
   unitAmountDecimal: string | null
-  recurring: { interval: string; intervalCount: number } | null
 }
 
 interface CatalogProduct {
@@ -33,13 +30,7 @@ function isCatalogPrice(value: unknown): value is CatalogPrice {
     'id' in value && typeof value.id === 'string' &&
     'currency' in value && typeof value.currency === 'string' &&
     'unitAmount' in value && (typeof value.unitAmount === 'number' || value.unitAmount === null) &&
-    'unitAmountDecimal' in value && (typeof value.unitAmountDecimal === 'string' || value.unitAmountDecimal === null) &&
-    'recurring' in value && (
-      value.recurring === null ||
-      typeof value.recurring === 'object' && value.recurring !== null &&
-        'interval' in value.recurring && typeof value.recurring.interval === 'string' &&
-        'intervalCount' in value.recurring && typeof value.recurring.intervalCount === 'number'
-    )
+    'unitAmountDecimal' in value && (typeof value.unitAmountDecimal === 'string' || value.unitAmountDecimal === null)
 }
 
 function isCatalogProduct(value: unknown): value is CatalogProduct {
@@ -69,62 +60,48 @@ function formatPrice(price: CatalogPrice): string {
   }
 }
 
-function priceInterval(price: CatalogPrice): string | null {
-  if (!price.recurring) return null
-  const count = price.recurring.intervalCount
-  return count === 1 ? `per ${price.recurring.interval}` : `every ${count} ${price.recurring.interval}s`
-}
-
 function PriceButton({
   price,
-  mode,
   pending,
   onCheckout,
 }: {
   price: CatalogPrice
-  mode: CheckoutMode
   pending: boolean
-  onCheckout: (priceId: string, mode: CheckoutMode) => void
+  onCheckout: (priceId: string) => void
 }) {
   return (
-    <button className="checkout-price" disabled={pending} onClick={() => onCheckout(price.id, mode)}>
-      <span><strong>{formatPrice(price)}</strong>{priceInterval(price) && <small>{priceInterval(price)}</small>}</span>
+    <button className="checkout-price" disabled={pending} onClick={() => onCheckout(price.id)}>
+      <span><strong>{formatPrice(price)}</strong><small>One-time payment · invoice created by Stripe</small></span>
       {pending ? <LoaderCircle className="checkout-spinner" size={18} /> : <ArrowRight size={18} />}
     </button>
   )
 }
 
 function ProductSection({
-  mode,
-  title,
-  description,
   catalog,
   pendingPrice,
   onCheckout,
 }: {
-  mode: CheckoutMode
-  title: string
-  description: string
   catalog: CatalogState
   pendingPrice: string | null
-  onCheckout: (priceId: string, mode: CheckoutMode) => void
+  onCheckout: (priceId: string) => void
 }) {
   return (
     <section className="checkout-section">
       <div className="checkout-section-heading">
-        <div><span className="eyebrow">{mode === 'subscription' ? '01 / RECURRING' : '02 / ONE-TIME'}</span><h2>{title}</h2></div>
-        <p>{description}</p>
+        <div><span className="eyebrow">01 / ONE-TIME TRAVEL SERVICES</span><h2>Sample catalog</h2></div>
+        <p>Active one-time products and prices are loaded from the Stripe Sandbox. Payments are completed through Stripe-hosted Checkout with invoice creation enabled.</p>
       </div>
       {catalog.loading && <p className="checkout-state" role="status">Loading active prices from Stripe…</p>}
       {catalog.error && <p className="checkout-state checkout-error" role="alert">{catalog.error}</p>}
       {!catalog.loading && !catalog.error && catalog.products.length === 0 && (
-        <p className="checkout-state">There are no active {mode === 'subscription' ? 'subscription' : 'one-time'} prices in the Stripe catalog.</p>
+        <p className="checkout-state">There are no active one-time products in the Stripe Sandbox catalog yet.</p>
       )}
       {!catalog.loading && !catalog.error && catalog.products.length > 0 && (
         <div className="checkout-product-grid">
           {catalog.products.map((product) => (
             <article className="checkout-product" key={product.id}>
-              <span className="checkout-product-type">{mode === 'subscription' ? 'SUBSCRIPTION' : 'ONE-TIME PAYMENT'}</span>
+              <span className="checkout-product-type">SAMPLE · SANDBOX ONLY</span>
               <h3>{product.name}</h3>
               {product.description && <p>{product.description}</p>}
               <div className="checkout-prices">
@@ -132,7 +109,6 @@ function ProductSection({
                   <PriceButton
                     key={price.id}
                     price={price}
-                    mode={mode}
                     pending={pendingPrice !== null}
                     onCheckout={onCheckout}
                   />
@@ -147,16 +123,15 @@ function ProductSection({
 }
 
 export default function CheckoutPage() {
-  const [subscriptions, setSubscriptions] = useState<CatalogState>(emptyCatalog)
-  const [payments, setPayments] = useState<CatalogState>(emptyCatalog)
+  const [catalog, setCatalog] = useState<CatalogState>(emptyCatalog)
   const [pendingPrice, setPendingPrice] = useState<string | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    const load = async (mode: CheckoutMode, update: (state: CatalogState) => void) => {
+    const load = async () => {
       try {
-        const response = await fetch(`/api/stripe/products?mode=${mode}`, { signal: controller.signal })
+        const response = await fetch('/api/stripe/products', { signal: controller.signal })
         const result: unknown = await response.json()
         if (!response.ok) {
           const message = typeof result === 'object' && result !== null && 'message' in result && typeof result.message === 'string'
@@ -167,10 +142,10 @@ export default function CheckoutPage() {
         if (!isCatalogResponse(result)) {
           throw new Error('Stripe returned an invalid catalog response.')
         }
-        update({ loading: false, mode: result.mode, products: result.products, error: null })
+        setCatalog({ loading: false, mode: result.mode, products: result.products, error: null })
       } catch (error) {
         if (controller.signal.aborted) return
-        update({
+        setCatalog({
           loading: false,
           mode: null,
           products: [],
@@ -178,19 +153,18 @@ export default function CheckoutPage() {
         })
       }
     }
-    void load('subscription', setSubscriptions)
-    void load('payment', setPayments)
+    void load()
     return () => controller.abort()
   }, [])
 
-  const startCheckout = async (priceId: string, mode: CheckoutMode) => {
+  const startCheckout = async (priceId: string) => {
     setPendingPrice(priceId)
     setCheckoutError(null)
     try {
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priceId, mode }),
+        body: JSON.stringify({ priceId }),
       })
       const result: unknown = await response.json()
       if (!response.ok) {
@@ -211,33 +185,18 @@ export default function CheckoutPage() {
     }
   }
 
-  const mode = subscriptions.mode || payments.mode
   return (
     <Layout>
       <section className="checkout-page">
         <header className="checkout-intro">
           <span className="eyebrow">PETERPAN INTERNATIONAL / CHECKOUT</span>
-          <h1>Choose what<br /><em>works for you.</em></h1>
-          <p>Active products and prices are loaded directly from the Stripe catalog. Payments are securely completed on Stripe-hosted Checkout.</p>
-          {mode && <span className={`checkout-mode ${mode}`}>{mode === 'test' ? 'TEST MODE — no live charges' : 'LIVE MODE'}</span>}
+          <h1>Explore sample<br /><em>travel options.</em></h1>
+          <p>Sample products and prices are read from the active one-time Stripe catalog. Payments and invoices use Stripe-hosted Checkout. No live bookings or sales are available.</p>
+          {catalog.mode && <span className={`checkout-mode ${catalog.mode}`}>{catalog.mode === 'test' ? 'SANDBOX TEST MODE — no live charges' : 'LIVE MODE DISABLED'}</span>}
         </header>
         {checkoutError && <p className="checkout-state checkout-error" role="alert">{checkoutError}</p>}
-        <ProductSection
-          mode="subscription"
-          title="Subscriptions"
-          description="Choose an active recurring plan from the catalog."
-          catalog={subscriptions}
-          pendingPrice={pendingPrice}
-          onCheckout={startCheckout}
-        />
-        <ProductSection
-          mode="payment"
-          title="One-time payments"
-          description="Select an active one-time product from the catalog."
-          catalog={payments}
-          pendingPrice={pendingPrice}
-          onCheckout={startCheckout}
-        />
+        <ProductSection catalog={catalog} pendingPrice={pendingPrice} onCheckout={startCheckout} />
+        <p className="demo-label">Products and prices are Sandbox examples only. Company details and required tourism licensing must be verified before any Live Mode sales.</p>
       </section>
     </Layout>
   )

@@ -7,19 +7,19 @@ export default function Contact() {
       <section className="contact-page">
         <div>
           <span className="eyebrow">CONTACT / PETERPAN INTERNATIONAL</span>
-          <h1>Start a <em>conversation.</em></h1>
-          <p>Use the form to prepare a message. The company address and direct contact email require owner confirmation before publishing.</p>
+          <h1>Plan a <em>Thailand trip.</em></h1>
+          <p>Share your group size, dates, destinations, and interests. Company contact details require owner confirmation before publishing.</p>
         </div>
         <form className="contact-form" onSubmit={(event) => event.preventDefault()}>
           <label>Name<input name="name" required placeholder="Your name"/></label>
           <label>Email<input name="email" type="email" required placeholder="you@example.com"/></label>
-          <label>Message<textarea name="message" required rows={6} placeholder="How can we help?"/></label>
-          <button className="button primary" type="submit">Prepare message</button>
-          <small>Contact delivery is not configured yet.</small>
+          <label>Travel request<textarea name="message" required rows={6} placeholder="Tell us about your group and travel ideas."/></label>
+          <button className="button primary" type="submit">Prepare travel request</button>
+          <small>This prototype does not deliver messages or create bookings.</small>
         </form>
         <aside className="contact-details">
-          <div><Mail/><span><small>EMAIL</small><strong>Requires confirmation</strong></span></div>
-          <div><MapPin/><span><small>LOCATION</small><strong>Thailand · Address requires confirmation</strong></span></div>
+          <div><Mail/><span><small>TRAVEL INQUIRIES</small><strong>Contact details require confirmation</strong></span></div>
+          <div><MapPin/><span><small>BUSINESS LOCATION</small><strong>Requires verification</strong></span></div>
         </aside>
       </section>
     </Layout>

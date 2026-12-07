@@ -22,10 +22,10 @@ type ChartSeries = { name: string; data: Array<{ label: string; value: number }>
 type ChartSpec = { type: 'line' | 'bar'; title: string; series: ChartSeries[] }
 
 const starters = [
-  'Explain AI in simple terms',
-  'Summarize a paragraph for me',
-  'Help me draft a professional message',
-  'Translate hello into Thai',
+  'Plan a Bangkok trip for a group',
+  'Compare Thailand destinations for a family',
+  'What should I check before visiting Thailand?',
+  'Translate a travel phrase into Thai',
 ]
 const historyKey = 'peterpan-chat-history'
 const allowedImages = ['image/jpeg', 'image/png', 'image/webp']
@@ -419,7 +419,7 @@ export default function Chat() {
       <div className="chat-window">
         <header className="chat-head">
           <div className="brand-mark">P</div>
-          <div><strong>PeterPan AI</strong><span><i /> Online · xAI</span></div>
+          <div><strong>PeterPan Travel Assistant</strong><span><i /> Online · xAI</span></div>
           <div className="chat-actions">
             <button aria-label="New conversation" onClick={newChat}><Plus size={16}/></button>
             <button aria-label="Chat history" aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><History size={16}/></button>
@@ -522,7 +522,7 @@ export default function Chat() {
                   void send()
                 }
               }}
-              placeholder={uploading ? 'Uploading attachment…' : 'Ask PeterPan AI...'}
+              placeholder={uploading ? 'Uploading attachment…' : 'Ask about planning a Thailand trip...'}
             />
           </div>
           {loading

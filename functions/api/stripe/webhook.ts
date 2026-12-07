@@ -7,11 +7,6 @@ const handledEvents = new Set([
   'invoice.paid',
   'invoice.payment_succeeded',
   'invoice.payment_failed',
-  'customer.subscription.created',
-  'customer.subscription.updated',
-  'customer.subscription.deleted',
-  'payment_intent.succeeded',
-  'setup_intent.succeeded',
 ])
 
 interface StripeEvent {
@@ -80,7 +75,7 @@ function checkoutPayment(event: StripeEvent, db: StripeDatabase): StripePrepared
   const session = event.data.object
   const id = objectId(session)
   const mode = text(session.mode)
-  if (!id || (mode !== 'payment' && mode !== 'subscription')) return []
+  if (!id || mode !== 'payment') return []
   const status = event.type === 'checkout.session.async_payment_succeeded'
     ? 'paid'
     : event.type === 'checkout.session.async_payment_failed'
@@ -120,7 +115,7 @@ function invoicePayment(event: StripeEvent, db: StripeDatabase): StripePreparedS
     dbStatement(
       db,
       `INSERT INTO stripe_payments (id, mode, status, amount, currency, customer_id, latest_event_created)
-       VALUES (?, 'subscription', ?, ?, ?, ?, ?)
+       VALUES (?, 'payment', ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          status = excluded.status,
          amount = excluded.amount,
@@ -133,39 +128,6 @@ function invoicePayment(event: StripeEvent, db: StripeDatabase): StripePreparedS
       amount,
       text(invoice.currency),
       text(invoice.customer),
-      event.created,
-    ),
-  ]
-}
-
-function subscription(event: StripeEvent, db: StripeDatabase): StripePreparedStatement[] {
-  const value = event.data.object
-  const id = objectId(value)
-  const status = text(value.status)
-  if (!id || !status) return []
-
-  const items = isRecord(value.items) && Array.isArray(value.items.data) ? value.items.data : []
-  const firstItem = items.find(isRecord)
-  const price = firstItem && isRecord(firstItem.price) ? text(firstItem.price.id) : null
-  return [
-    dbStatement(
-      db,
-      `INSERT INTO stripe_subscriptions (id, customer_id, status, price_id, current_period_end, cancel_at_period_end, latest_event_created)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET
-         customer_id = excluded.customer_id,
-         status = excluded.status,
-         price_id = excluded.price_id,
-         current_period_end = excluded.current_period_end,
-         cancel_at_period_end = excluded.cancel_at_period_end,
-         latest_event_created = excluded.latest_event_created
-       WHERE excluded.latest_event_created >= stripe_subscriptions.latest_event_created`,
-      id,
-      text(value.customer),
-      status,
-      price,
-      integer(value.current_period_end),
-      value.cancel_at_period_end === true ? 1 : 0,
       event.created,
     ),
   ]
@@ -241,8 +203,6 @@ export const onRequestPost: PagesFunction<StripeEnv> = async ({ request, env }) 
   if (event.type === 'invoice.paid' || event.type === 'invoice.payment_succeeded' || event.type === 'invoice.payment_failed') {
     statements.push(...invoicePayment(event, env.DB))
   }
-  if (event.type.startsWith('customer.subscription.')) statements.push(...subscription(event, env.DB))
-
   try {
     const results = await env.DB.batch(statements)
     if (results.some((result: StripeDatabaseResult) => !result.success)) {

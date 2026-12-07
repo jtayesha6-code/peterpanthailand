@@ -3,31 +3,31 @@ import Layout from '../components/Layout'
 const policyData = {
   privacy: {
     title: 'Privacy Policy',
-    intro: 'This policy describes how this website is expected to handle information. Operational details should be confirmed before public commercial use.',
+    intro: 'This draft describes the current travel-planning website. The company’s legal particulars, contact details, data-retention periods, and provider terms must be confirmed before commercial operation.',
     sections: [
-      ['Information collected', 'The website may process messages sent to the AI endpoint and limited technical information required to operate and secure the service. Conversation text is also stored locally in the browser until the user clears it.'],
-      ['AI processing', 'When xAI integration is activated, message content may be sent to the configured provider for response generation. The provider, retention period, and data-processing terms must be verified and disclosed.'],
-      ['Browser storage', 'Local chat history is kept in browser local storage. No business or advertising purpose is established until the owner defines it.'],
-      ['Policy confirmation', 'Confirm the approved privacy notice, data controller details, retention periods, analytics tools, and legal representative before commercial operation.'],
+      ['Travel assistant and uploads', 'Messages and files submitted to the multilingual travel assistant may be processed by the configured AI provider and enabled tools. The provider’s current data-processing terms and retention practices must be reviewed by the company.'],
+      ['Browser storage', 'The chat interface stores conversation history in the visitor’s browser until it is cleared there. Avoid submitting sensitive personal, payment, passport, or health information to the assistant.'],
+      ['Payments and invoices', 'Stripe-hosted Checkout processes payment and billing details. This website does not receive full card numbers. Limited checkout and invoice event details may be recorded in Cloudflare D1 for payment verification and reconciliation.'],
+      ['Company and privacy contact', 'The data controller’s complete legal identity, address, privacy contact, retention schedule, and applicable disclosures have not been independently verified and must be confirmed before live sales.'],
     ],
   },
   terms: {
     title: 'Terms and Conditions',
-    intro: 'These terms require review and approval before commercial use.',
+    intro: 'These draft terms describe a travel-planning website and are not a confirmed offer to sell or provide travel services.',
     sections: [
-      ['Permitted use', 'Users may use the website for lawful informational, educational, writing, coding, and general assistance purposes.'],
-      ['AI-generated information', 'AI responses may contain errors and should be independently verified. AI output must not be treated as legal, financial, medical, or other professional advice.'],
-      ['Acceptable use', 'Do not use the service to create unlawful, harmful, deceptive, infringing, or abusive content or to attempt unauthorized system access.'],
-      ['Commercial terms', 'Confirm governing law, warranty disclaimers, liability limits, service availability, dispute procedures, and account or payment terms before launch.'],
+      ['Sample travel content', 'Destinations, itineraries, products, prices, and descriptions on this website are informational Sandbox examples. They do not confirm a reservation, schedule, availability, inclusions, or commercial price.'],
+      ['AI-generated information', 'The travel assistant may make mistakes or provide outdated information. Verify important travel, visa, health, safety, and accessibility details with official sources and the relevant service provider.'],
+      ['No live bookings', 'Stripe is configured for Test Mode and Live Mode sales are disabled. A Sandbox Checkout is not a real purchase, and this website does not currently confirm travel bookings.'],
+      ['Company and licensing', 'The company’s legal particulars and required tourism licensing have not been verified. Governing law, final service terms, cancellation rules, and consumer disclosures require company review before any live offer.'],
     ],
   },
   refund: {
     title: 'Refund Policy',
-    intro: 'Checkout is currently configured for Stripe Test Mode. No live charges are accepted until the company approves its commercial terms.',
+    intro: 'Stripe Checkout is restricted to Sandbox/Test Mode. No live charges or travel sales are currently accepted.',
     sections: [
-      ['Test transactions', 'While Stripe Test Mode is enabled, Checkout uses test transactions only. These are not live purchases or charges.'],
-      ['Live sales', 'Before enabling Live Mode, the company must approve and publish refund eligibility, refund periods, exceptions, cancellation rules, refund methods, and processing timelines.'],
-      ['Questions', 'For questions about a Checkout session, contact the company using the details on the Contact page. No refund commitment is made until the company publishes approved terms.'],
+      ['Sandbox transactions', 'Test transactions use Stripe’s Sandbox environment. They are not real purchases, payments, travel bookings, or refundable commercial charges.'],
+      ['Cancelled Checkout', 'Closing a test Checkout before payment confirmation does not create a confirmed order. The return page reports the status received from Stripe.'],
+      ['Before live sales', 'The company must verify its legal particulars and tourism licensing, then approve and publish refund eligibility, cancellation periods, exceptions, methods, and processing timelines before enabling Live Mode.'],
     ],
   },
 } as const

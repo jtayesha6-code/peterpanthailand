@@ -33,7 +33,6 @@ interface CatalogProduct {
     currency: string
     unitAmount: number | null
     unitAmountDecimal: string | null
-    recurring: { interval: string; intervalCount: number } | null
   }>
 }
 
@@ -45,12 +44,7 @@ function isStripeProduct(value: unknown): value is StripeProduct {
     (value.description === undefined || value.description === null || typeof value.description === 'string')
 }
 
-export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) => {
-  const mode = new URL(request.url).searchParams.get('mode')
-  if (mode !== 'subscription' && mode !== 'payment') {
-    return Response.json({ error: 'Invalid checkout mode' }, { status: 400 })
-  }
-
+export const onRequestGet: PagesFunction<StripeEnv> = async ({ env }) => {
   try {
     const config = getStripeConfig(env)
     const products = new Map<string, CatalogProduct>()
@@ -61,7 +55,7 @@ export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) =
       const params = new URLSearchParams({
         active: 'true',
         limit: '100',
-        type: mode === 'subscription' ? 'recurring' : 'one_time',
+        type: 'one_time',
       })
       params.append('expand[]', 'data.product')
       if (cursor) params.set('starting_after', cursor)
@@ -72,8 +66,7 @@ export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) =
           throw new Error('Stripe returned a price from a different mode.')
         }
         if (!price.active) continue
-        if (mode === 'subscription' && price.type !== 'recurring') continue
-        if (mode === 'payment' && price.type !== 'one_time') continue
+        if (price.type !== 'one_time') continue
         if (!isStripeProduct(price.product)) {
           throw new Error('Stripe did not return the expanded product details.')
         }
@@ -96,9 +89,6 @@ export const onRequestGet: PagesFunction<StripeEnv> = async ({ request, env }) =
           currency: price.currency,
           unitAmount: price.unit_amount,
           unitAmountDecimal: price.unit_amount_decimal,
-          recurring: price.recurring
-            ? { interval: price.recurring.interval, intervalCount: price.recurring.interval_count }
-            : null,
         })
       }
 

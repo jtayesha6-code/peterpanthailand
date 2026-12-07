@@ -5,22 +5,24 @@ import Layout from '../components/Layout'
 
 interface VerifiedSession {
   verified: boolean
-  mode: 'payment' | 'subscription' | 'setup'
+  mode: 'payment'
   status: string | null
   paymentStatus: string
   amountTotal: number | null
   currency: string | null
+  invoiceUrl: string | null
   items: Array<{ description: string | null; quantity: number | null; amountTotal: number | null }>
 }
 
 function isVerifiedSession(value: unknown): value is VerifiedSession {
   if (typeof value !== 'object' || value === null || !('items' in value) || !Array.isArray(value.items)) return false
   return 'verified' in value && typeof value.verified === 'boolean' &&
-    'mode' in value && (value.mode === 'payment' || value.mode === 'subscription' || value.mode === 'setup') &&
+    'mode' in value && value.mode === 'payment' &&
     'status' in value && (typeof value.status === 'string' || value.status === null) &&
     'paymentStatus' in value && typeof value.paymentStatus === 'string' &&
     'amountTotal' in value && (typeof value.amountTotal === 'number' || value.amountTotal === null) &&
     'currency' in value && (typeof value.currency === 'string' || value.currency === null) &&
+    'invoiceUrl' in value && (value.invoiceUrl === null || typeof value.invoiceUrl === 'string' && value.invoiceUrl.startsWith('https://invoice.stripe.com/')) &&
     value.items.every((item) =>
       typeof item === 'object' && item !== null &&
       'description' in item && (typeof item.description === 'string' || item.description === null) &&
@@ -84,9 +86,10 @@ export default function CheckoutSuccessPage({ title = 'Thank you' }: { title?: s
             <span className="checkout-result-icon"><Check size={30} /></span>
             <span className="eyebrow">CHECKOUT VERIFIED</span>
             <h1>{title}</h1>
-            <p>Your {session.mode === 'subscription' ? 'subscription' : 'payment'} has been confirmed by Stripe.</p>
+            <p>Your one-time payment has been confirmed by Stripe.</p>
             {formatTotal(session.amountTotal, session.currency) && <p>Total: {formatTotal(session.amountTotal, session.currency)}</p>}
             <ul>{session.items.map((item, index) => <li key={`${item.description}-${index}`}>{item.description || 'Purchased item'}{item.quantity && item.quantity > 1 ? ` × ${item.quantity}` : ''}</li>)}</ul>
+            {session.invoiceUrl && <a className="button secondary" href={session.invoiceUrl} target="_blank" rel="noreferrer">View your Stripe invoice</a>}
           </>
         ) : error ? (
           <>

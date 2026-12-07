@@ -11,7 +11,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/checkout" element={<CheckoutPage />} />
-      <Route path="/success" element={<CheckoutSuccessPage title="Subscription confirmed" />} />
+      <Route path="/success" element={<CheckoutSuccessPage title="Payment confirmed" />} />
       <Route path="/thank-you" element={<CheckoutSuccessPage />} />
       <Route path="/cancel" element={<CheckoutCancelPage />} />
       <Route path="/privacy" element={<PolicyPage type="privacy" />} />
