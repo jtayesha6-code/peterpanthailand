@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, Expand, FileText, History, Image, Paperclip, Plus, RotateCcw, Send, Square, Trash2, X } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
-import rehypeSanitize from 'rehype-sanitize'
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import rehypeHighlight from 'rehype-highlight'
 
 type Citation = { url: string; title?: string }
@@ -28,6 +28,17 @@ const historyKey = 'peterpan-chat-history'
 const allowedImages = ['image/jpeg', 'image/png', 'image/webp']
 const maxImageBytes = 4 * 1024 * 1024
 const maxDocumentBytes = 10 * 1024 * 1024
+const markdownSchema = {
+  ...defaultSchema,
+  protocols: { ...defaultSchema.protocols, src: [...(defaultSchema.protocols?.src || []), 'data'] },
+}
+
+function markdownUrlTransform(url: string, key: string) {
+  if (key === 'src' && url.length <= 5_600_000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(url)) {
+    return url
+  }
+  return defaultUrlTransform(url)
+}
 
 function readDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -50,9 +61,13 @@ function getApiMessages(messages: Message[]) {
   }))
 }
 
-function citationFrom(value: any): Citation | null {
-  const annotation = value?.annotation ?? value
-  if (annotation?.type !== 'url_citation' || typeof annotation.url !== 'string') return null
+function citationFrom(value: unknown): Citation | null {
+  if (!value || typeof value !== 'object') return null
+  const outer = value as Record<string, unknown>
+  const annotation = outer.annotation && typeof outer.annotation === 'object'
+    ? outer.annotation as Record<string, unknown>
+    : outer
+  if (annotation.type !== 'url_citation' || typeof annotation.url !== 'string') return null
   try {
     const url = new URL(annotation.url)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
@@ -173,8 +188,9 @@ export default function Chat() {
         const form = new FormData()
         form.append('file', file)
         const response = await fetch('/api/upload', { method: 'POST', body: form })
-        const result = await response.json()
+        const result = await response.json() as { fileId?: string; message?: string }
         if (!response.ok) throw new Error(result.message || 'The document could not be uploaded.')
+        if (typeof result.fileId !== 'string') throw new Error('The provider returned an invalid file reference.')
         selected.push({ kind: 'file', name: file.name, mimeType: file.type, fileId: result.fileId })
       }
       setAttachments((current) => [...current, ...selected])
@@ -243,7 +259,13 @@ export default function Chat() {
           const data = line.slice(5).trim()
           if (!data || data === '[DONE]') continue
           try {
-            const event = JSON.parse(data)
+            const event = JSON.parse(data) as {
+              type?: string
+              delta?: string
+              item?: { type?: string }
+              annotation?: unknown
+              response?: { output?: Array<{ content?: Array<{ annotations?: unknown[] }> }> }
+            }
             if (event.type === 'response.output_text.delta' && typeof event.delta === 'string') {
               updateMessages((current) => {
                 const copy = [...current]
@@ -357,7 +379,11 @@ export default function Chat() {
                   ))}
                 </div>
               ) : null}
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeSanitize, rehypeKatex, rehypeHighlight]}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath]}
+                rehypePlugins={[[rehypeSanitize, markdownSchema], rehypeKatex, rehypeHighlight]}
+                urlTransform={markdownUrlTransform}
+              >
                 {message.content}
               </ReactMarkdown>
               {message.role === 'assistant' && message.content && (
